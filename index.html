@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberOS | Elite Grooming System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #d4af37;
+            --accent-dark: #b8962e;
+            --bg: #0a0a0a;
+            --card: #141414;
+            --text: #ffffff;
+            --gray: #888;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)), 
+                url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=2070&auto=format&fit=crop');
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+/* Haz que los contenedores sean un poco traslúcidos para que se vea el fondo */
+        .container, .dashboard-card {
+            background: rgba(20, 20, 20, 0.9) !important;
+            backdrop-filter: blur(10px); /* Efecto vidrio esmerilado */
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        /* --- NAVEGACIÓN --- */
+        nav {
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #222;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav a[href="#contacto-seccion"] {
+        color: var(--accent);
+        font-weight: bold;
+        }
+
+        .logo { font-size: 1.6rem; font-weight: 900; color: var(--accent); letter-spacing: 3px; cursor: pointer; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { color: var(--text); text-decoration: none; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; transition: 0.3s; }
+        .nav-links a:hover { color: var(--accent); }
+
+        .auth-btns { display: flex; gap: 15px; }
+        .btn { padding: 10px 22px; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 0.8rem; border: none; text-transform: uppercase; }
+        .btn-outline { background: transparent; border: 1px solid var(--accent); color: white; }
+        .btn-gold { background: var(--accent); color: #000; }
+
+        /* --- HERO --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), 
+                        url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=2070');
+            background-size: cover;
+            background-position: center;
+        }
+        .hero h1 { font-size: 5rem; font-weight: 900; color: var(--accent); margin-bottom: 20px; }
+
+        /* --- SECCIONES --- */
+        section { padding: 100px 10%; }
+        .section-title { font-size: 2.5rem; text-align: center; margin-bottom: 60px; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .card { background: var(--card); padding: 40px; border-radius: 20px; border: 1px solid #222; transition: 0.3s; }
+
+        /* --- UBICACION --- */
+        .map-box { 
+            background: #111; height: 400px; border-radius: 20px; border: 1px solid #333;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .contact-info i { color: var(--accent); margin-right: 10px; width: 20px; }
+        .contact-info p { margin-bottom: 15px; color: #ccc; }
+
+        /* --- DASHBOARD --- */
+        .dashboard-wrapper { display: none; padding: 120px 8% 60px; min-height: 100vh; background: #050505; }
+        .dash-header { border-bottom: 1px solid #222; margin-bottom: 40px; padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        
+        input, select { width: 100%; padding: 12px; margin-bottom: 15px; background: #1a1a1a; border: 1px solid #333; color: white; border-radius: 6px; }
+        .item-row { background: #1a1a1a; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--accent); display: flex; justify-content: space-between; }
+
+        /* --- DATABASE VIEW (SOLO ADMIN) --- */
+        .db-container { margin-top: 50px; background: #000; padding: 25px; border-radius: 12px; border: 1px dashed #444; overflow-x: auto; display: none; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { text-align: left; color: var(--accent); padding: 12px; font-size: 0.75rem; text-transform: uppercase; border-bottom: 2px solid #222; }
+        td { padding: 12px; border-bottom: 1px solid #111; font-size: 0.85rem; color: #eee; }
+
+        /* MODALES */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal { background: var(--card); padding: 40px; border-radius: 20px; width: 100%; max-width: 400px; border: 1px solid var(--accent); }
+
+        .hidden { display: none !important; }
+
+        /* ESTILOS EXTRAS CLIENTE */
+        .client-banner { background: linear-gradient(90deg, #141414, #000); padding: 30px; border-radius: 15px; margin-bottom: 30px; border: 1px solid #222; }
+        .promo-card { background: #d4af3711; border: 1px dashed var(--accent); padding: 20px; border-radius: 10px; margin-top: 15px; }
+
+        .contact-reservation {
+    padding: 60px 20px;
+    background: rgba(10, 10, 10, 0.8);
+    margin-top: 50px;
+    border-top: 1px solid var(--accent);
+}
+
+.contact-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+}
+
+.contact-info h3 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: var(--accent);
+}
+
+.info-item {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.info-item i { color: var(--accent); }
+
+.contact-form {
+    background: #151515;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.input-group { margin-bottom: 15px; }
+
+.contact-form input, .contact-form select, .contact-form textarea {
+    width: 100%;
+    padding: 12px;
+    background: #0a0a0a;
+    border: 1px solid #333;
+    color: white;
+    border-radius: 5px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.contact-form input:focus { border-color: var(--accent); outline: none; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .contact-container { grid-template-columns: 1fr; }
+}
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo" onclick="location.reload()">BARBEROS</div>
+        <div class="nav-links" id="public-links">
+            <a href="javascript:void(0)" onclick="scrollCentrado('inicio')">Inicio</a>
+            <a href="javascript:void(0)" onclick="scrollCentrado('servicios')">Servicios</a>
+            <a href="javascript:void(0)" onclick="scrollCentrado('visitanos')">Visitanos</a>
+            <a href="#contacto-seccion"><i class="fas fa-envelope"></i> Contacto</a> 
+        </div>
+        <div class="auth-btns" id="auth-section">
+            <button class="btn btn-outline" onclick="openModal('login-modal')">Login</button>
+            <button class="btn btn-gold" onclick="openModal('reg-modal')">Registrarse</button>
+        </div>
+    </nav>
+
+    <div id="public-view">
+        <!-- HERO -->
+        <section class="hero" id="inicio">
+            <div>
+                <h1>LEGADO & ESTILO</h1>
+                <p style="font-size: 1.2rem; color: #ccc; margin-bottom: 40px;">Cortes de autor y gestión premium para el caballero moderno.</p>
+                <button class="btn btn-gold" style="padding: 18px 45px;" onclick="handleBookingClick()">Reservar mi Cita</button>
+            </div>
+        </section>
+
+        <!-- SERVICIOS -->
+        <section id="servicios">
+            <h2 class="section-title">Nuestros Servicios</h2>
+            <div class="grid">
+                <div class="card" style="text-align: center;">
+                    <i class="fas fa-cut fa-2x" style="color:var(--accent); margin-bottom: 20px;"></i>
+                    <h3>Corte Signature</h3>
+                    <p style="color:var(--gray); margin-top:10px;">Visajismo y acabado premium.</p>
+                    <h2 style="margin-top:20px;">$15</h2>
+                </div>
+                <div class="card" style="text-align: center; border-color: var(--accent);">
+                    <i class="fas fa-crown fa-2x" style="color:var(--accent); margin-bottom: 20px;"></i>
+                    <h3>Combo Imperial</h3>
+                    <p style="color:var(--gray); margin-top:10px;">Corte, barba y exfoliación.</p>
+                    <h2 style="margin-top:20px;">$22</h2>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <i class="fas fa-compress-alt fa-2x" style="color:var(--accent); margin-bottom: 20px;"></i>
+                    <h3>Ritual de Barba</h3>
+                    <p style="color:var(--gray); margin-top:10px;">Toalla caliente y perfilado.</p>
+                    <h2 style="margin-top:20px;">$10</h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN LOOKBOOK -->
+        <section id="lookbook" style="padding: 100px 10%;">
+            <h2 class="section-title">Encuentra tu Estilo</h2>
+            <div class="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+                <div class="lookbook-item" style="height: 350px; border-radius: 15px; overflow: hidden; position: relative; border: 1px solid #333;">
+                    <img src="https://d2zdpiztbgorvt.cloudfront.net/region1/ca/15372/biz_photo/7b8eefa03cb64e10b8e71fe28e2d3b-akcutz47-gore-zone-barbershop-biz-photo-ed0a14705b7c4fb8933efda4829e8b-booksy.jpeg?size=640x427" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div style="position: absolute; bottom: 0; padding: 20px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); width: 100%;">
+                        <h4>Skin Fade Premium</h4>
+                        <small style="color: var(--accent);">Nuestro servicio más pedido</small>
+                    </div>
+                </div>
+                <div class="lookbook-item" style="height: 350px; border-radius: 15px; overflow: hidden; position: relative; border: 1px solid #333;">
+                    <img src="https://images.unsplash.com/photo-1593702275687-f8b402bf1fb5?q=80&w=2070" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div style="position: absolute; bottom: 0; padding: 20px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); width: 100%;">
+                        <h4>Ritual de Barba</h4>
+                        <small style="color: var(--accent);">Perfilado y aceites esenciales</small>
+                    </div>
+                </div>
+                <div class="lookbook-item" style="height: 350px; border-radius: 15px; overflow: hidden; position: relative; border: 1px solid #333;">
+                    <img src="https://upliftprovisionsco.com/cdn/shop/articles/barberpic.jpg?v=1611937989" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div style="position: absolute; bottom: 0; padding: 20px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); width: 100%;">
+                        <h4>Executive Classic</h4>
+                        <small style="color: var(--accent);">Elegancia atemporal</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- UBICACION -->
+        <section id="ubicacion" style="background: #080808;">
+            <h2 class="section-title">Visítanos</h2>
+            <div class="grid">
+                <div class="map-box">
+                    <i class="fas fa-map-marked-alt fa-4x" style="color: #222; position: absolute; opacity: 0.5;"></i>
+                    <div style="z-index: 1; text-align: center; padding: 20px;">
+                        <h3 style="color: var(--accent);">Sede Las Mercedes</h3>
+                        <p>Calle Orinoco, Caracas</p>
+                    </div>
+                </div>
+                <div id="visitanos" class="contact-info">
+                    <h3 style="margin-bottom: 30px;">Contacto Directo</h3>
+                    <p><i class="fas fa-phone"></i> +58 412 000 0000</p>
+                    <p><i class="fab fa-instagram"></i> @BarberOS_Vzla</p>
+                    <hr style="border: 0; border-top: 1px solid #222; margin: 30px 0;">
+                    <h4>Horarios:</h4>
+                    <p>Lun - Sáb: 9:00 AM - 7:00 PM</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN TESTIMONIOS -->
+        <section id="testimonios" style="background: #080808; padding: 100px 10%;">
+            <h2 class="section-title">Lo que dicen nuestros clientes</h2>
+            <div class="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+                <div class="card" style="background: var(--card); padding: 30px; border-radius: 15px; border: 1px solid #222;">
+                    <i class="fas fa-quote-left" style="color: var(--accent); font-size: 2rem; margin-bottom: 20px;"></i>
+                    <p style="font-style: italic;">"La mejor atención de la ciudad. El sistema de citas es súper rápido y los barberos son unos maestros."</p>
+                    <h5 style="margin-top: 20px; color: var(--accent);">— Alejandro M.</h5>
+                </div>
+                <div class="card" style="background: var(--card); padding: 30px; border-radius: 15px; border: 1px solid #222;">
+                    <i class="fas fa-quote-left" style="color: var(--accent); font-size: 2rem; margin-bottom: 20px;"></i>
+                    <p style="font-style: italic;">"Increíble el ritual de barba. Se nota que usan productos de primera calidad. 100% recomendado."</p>
+                    <h5 style="margin-top: 20px; color: var(--accent);">— Roberto G.</h5>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboard-view" class="dashboard-wrapper">
+    <div class="dash-header">
+        <div>
+            <span id="role-tag" style="background:var(--accent); color:black; padding:2px 10px; border-radius:4px; font-size:0.6rem; font-weight:900;"></span>
+            <h2 id="welcome-msg" style="margin-top: 5px;">Hola</h2>
+        </div>
+        <button class="btn btn-outline" onclick="location.reload()">Cerrar Sesión</button>
+    </div>
+
+    <!-- CONTENIDO DEL DASHBOARD (CLIENTE) -->
+    <div id="client-dashboard-info" class="hidden">
+        <div class="client-banner">
+            <h3><i class="fas fa-star" style="color:var(--accent)"></i> Status: Cliente Distinguido</h3>
+            <p style="color:var(--gray); font-size:0.9rem;">Bienvenido a tu panel personal. Aquí puedes gestionar tu estilo.</p>
+        </div>
+
+        <!-- TARJETA DE FIDELIDAD -->
+        <div class="loyalty-card" style="background: linear-gradient(135deg, #1a1a1a, #000); border: 1px solid var(--accent); padding: 25px; border-radius: 20px; margin-bottom: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h4 style="color: var(--accent); text-transform: uppercase; letter-spacing: 1px;"><i class="fas fa-crown"></i> Club Elite BarberOS</h4>
+                <span style="font-size: 0.7rem; color: var(--gray);">PRÓXIMO PREMIO: CORTE GRATIS</span>
+            </div>
+            
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <!-- Puntos logrados -->
+                <div style="width: 45px; height: 45px; border: 2px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #d4af3722; color: var(--accent);"><i class="fas fa-check"></i></div>
+                <div style="width: 45px; height: 45px; border: 2px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #d4af3722; color: var(--accent);"><i class="fas fa-check"></i></div>
+                
+                <!-- Puntos faltantes -->
+                <div style="width: 45px; height: 45px; border: 2px solid #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #444; font-weight: 900;">3</div>
+                <div style="width: 45px; height: 45px; border: 2px solid #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #444; font-weight: 900;">4</div>
+                <div style="width: 45px; height: 45px; border: 2px solid #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #444; font-weight: 900;">5</div>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--gray); margin-top: 15px;">Te faltan 3 visitas para subir a nivel <b>Leyenda</b>.</p>
+        </div>
+    </div>
+
+    <!-- GRID DE ACCIONES (Agendar / Mis Citas) -->
+    <div class="grid" id="dash-grid-content">
+        <!-- Dinámico por JS -->
+    </div>
+
+    <!-- TIPS EXTRAS (Para rellenar espacio en cliente) -->
+    <div id="client-tips" class="hidden" style="margin-top: 30px;">
+        <h4 style="margin-bottom: 15px; color: var(--gray);">Tips de Mantenimiento</h4>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div style="background: #111; padding: 15px; border-radius: 10px; border-left: 3px solid #333;">
+                <small style="color: var(--accent);">CABELLO</small>
+                <p style="font-size: 0.8rem; margin-top: 5px;">Usa pomada base agua para un brillo natural sin residuos.</p>
+            </div>
+            <div style="background: #111; padding: 15px; border-radius: 10px; border-left: 3px solid #333;">
+                <small style="color: var(--accent);">BARBA</small>
+                <p style="font-size: 0.8rem; margin-top: 5px;">Aplica aceite de eucalipto cada mañana para hidratar el folículo.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SQL VISUALIZER (SOLO ADMIN) -->
+    <div id="admin-db-view" class="db-container" style="display: none;">
+        <h4 style="color:var(--gray); margin-bottom: 15px; font-family: monospace;"><i class="fas fa-database"></i> Query: SELECT * FROM app_db;</h4>
+        <table id="sql-table">
+            <thead>
+                <tr><th>ID_TRANS</th><th>CLIENTE</th><th>BARBERO</th><th>SERVICIO</th><th>HORA</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    </div>
+
+    <!-- MODALES -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal">
+            <h2 style="text-align: center; margin-bottom: 20px;">Acceso</h2>
+            <input type="text" id="l-user" placeholder="Nombre de usuario">
+            <input type="password" id="l-pass" placeholder="Contraseña">
+            <button class="btn btn-gold" style="width:100%" onclick="login()">Ingresar</button>
+            <button onclick="closeModal('login-modal')" style="background:none; border:none; color:white; width:100%; margin-top:10px; cursor:pointer;">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="reg-modal" class="modal-overlay">
+        <div class="modal">
+            <h2 style="text-align: center; margin-bottom: 20px;">Registro</h2>
+            <input type="text" id="r-name" placeholder="Tu nombre completo">
+            <input type="password" id="r-pass" placeholder="Crea tu clave">
+            <button class="btn btn-gold" style="width:100%" onclick="registrar()">Crear Cuenta</button>
+            <button onclick="closeModal('reg-modal')" style="background:none; border:none; color:white; width:100%; margin-top:10px; cursor:pointer;">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. "BASE DE DATOS" SIMULADA
+let db_users = [
+    { u: "dueno", p: "root", n: "Don Barbero", r: "dueno" }, // El nuevo usuario Dueño
+    { u: "barbero", p: "123", n: "Master Carlos", r: "admin" },
+    { u: "jose", p: "123", n: "Style Jose", r: "admin" },
+    { u: "cliente1", p: "123", n: "Alejandro M.", r: "cliente" }
+];
+
+let db_citas = [
+    { id: "T-901", cli: "Alejandro M.", bar: "Master Carlos", srv: "Corte", hrs: "09:00", prc: 15, fecha: "2024-05-20" },
+    { id: "T-905", cli: "Admin Carlos", bar: "Style Jose", srv: "Barba", hrs: "11:00", prc: 10, fecha: "2024-05-20" }
+];
+
+let db_servicios = [
+    { id: 1, nombre: "Corte", precio: 15, duracion_min: 30, descripcion: "Corte signature" },
+    { id: 2, nombre: "Combo", precio: 22, duracion_min: 60, descripcion: "Corte + barba" },
+    { id: 3, nombre: "Barba", precio: 10, duracion_min: 20, descripcion: "Ritual de barba" }
+];
+
+let session = null;
+const horariosBase = ["09:00", "10:00", "11:00", "12:00", "13:00", "15:00", "16:00", "17:00", "18:00"];
+
+// 2. GESTIÓN DE MODALES Y NAVEGACIÓN
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function handleBookingClick() {
+    if (!session) {
+        alert("Primero debes iniciar sesión para reservar.");
+        openModal('login-modal');
+    }
+}
+
+// 3. LÓGICA DE REGISTRO
+function registrar() {
+    const n = document.getElementById('r-name').value.trim();
+    const p = document.getElementById('r-pass').value;
+    if(!n || !p) return alert("Por favor, llena todos los campos");
+    
+    db_users.push({
+        u: n.toLowerCase().replace(/\s/g, ""), 
+        p: p, n: n, r: "cliente"
+    });
+    
+    alert("¡Cuenta creada! Ya puedes ingresar.");
+    closeModal('reg-modal');
+}
+
+// 4. LÓGICA DE LOGIN
+function login() {
+    const u = document.getElementById('l-user').value.trim().toLowerCase();
+    const p = document.getElementById('l-pass').value;
+    const user = db_users.find(x => x.u === u && x.p === p);
+    
+    if(user) {
+        session = user;
+        document.getElementById('public-view').classList.add('hidden');
+        document.querySelector('nav').classList.add('hidden');
+        const dash = document.getElementById('dashboard-view');
+        dash.style.display = 'block';
+        
+        document.getElementById('welcome-msg').innerText = "Hola, " + session.n;
+        document.getElementById('role-tag').innerText = session.r.toUpperCase();
+
+        if(session.r === 'admin' || session.r === 'dueno') {
+            document.getElementById('admin-db-view').style.display = 'block';
+            document.getElementById('client-dashboard-info').classList.add('hidden');
+            document.getElementById('client-tips').classList.add('hidden');
+        } else {
+            document.getElementById('admin-db-view').style.display = 'none';
+            document.getElementById('client-dashboard-info').classList.remove('hidden');
+            document.getElementById('client-tips').classList.remove('hidden');
+        }
+        
+        closeModal('login-modal');
+        renderDashboard();
+    } else { 
+        alert("Usuario o contraseña incorrectos"); 
+    }
+}
+
+// 5. RENDERIZADO DEL DASHBOARD
+function renderDashboard() {
+    const grid = document.getElementById('dash-grid-content');
+    grid.innerHTML = "";
+
+    // ESCENARIO A: EL DUEÑO (Ve todo)
+    if(session.r === 'dueno') {
+        let ingresosTotales = db_citas.reduce((s, c) => s + c.prc, 0);
+        grid.innerHTML = `
+            <div class="card" style="border-left: 5px solid gold;">
+                <h3><i class="fas fa-crown"></i> Panel del Dueño</h3>
+                <h1 style="color:var(--accent); font-size:3rem;">$${ingresosTotales}</h1>
+                <p>Ingresos Totales de la Sucursal</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-users-cog"></i> Agenda de Todos los Barberos</h3>
+                <div id="admin-list"></div>
+            </div>`;
+    } 
+    // ESCENARIO B: EL BARBERO (Ve solo lo suyo)
+    else if(session.r === 'admin') {
+        grid.innerHTML = `
+            <div class="card">
+                <h3>Mi Agenda de Hoy</h3>
+                <div id="admin-list"></div>
+            </div>
+            <div class="card">
+                <h3>Mi Historial de Producción</h3>
+                <div id="barber-history"></div>
+            </div>`;
+    }
+    // ESCENARIO C: EL CLIENTE
+    else {
+        grid.innerHTML = `
+            <div class="card" style="border-top: 3px solid var(--accent);">
+                <h3><i class="fas fa-calendar-check"></i> Agendar</h3>
+                <label style="font-size:0.7rem; color:var(--accent)">1. DÍA</label>
+                <input type="date" id="s-date" onchange="actualizarHorasDisponibles()" min="${new Date().toISOString().split('T')[0]}">
+                <label style="font-size:0.7rem; color:var(--accent)">2. HORAS</label>
+                <div id="time-slots-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0;"></div>
+                <input type="hidden" id="s-time-selected">
+                <label style="font-size:0.7rem; color:var(--accent)">3. BARBERO</label>
+                <select id="s-bar" onchange="actualizarHorasDisponibles()">
+                    <option>Master Carlos</option>
+                    <option>Style Jose</option>
+                </select>
+                <select id="s-srv">
+                    ${db_servicios.map(s => `<option value="${s.nombre}" data-p="${s.precio}">${s.nombre} ($${s.precio})</option>`).join('')}
+                </select>
+                <button id="btn-confirmar" class="btn btn-gold" style="width:100%; opacity:0.5" disabled onclick="agendar()">Confirmar</button>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-history"></i> Mis Citas</h3>
+                <div id="client-list" style="margin-top:20px;"></div>
+            </div>`;
+    }
+        refreshData();
+
+}
+
+
+// 6. LÓGICA DE DISPONIBILIDAD (EL MOTOR DEL SISTEMA)
+function actualizarHorasDisponibles() {
+    const fecha = document.getElementById('s-date').value;
+    const barbero = document.getElementById('s-bar').value;
+    const grid = document.getElementById('time-slots-grid');
+    const btn = document.getElementById('btn-confirmar');
+    if(!fecha) return;
+    grid.innerHTML = "";
+
+    horariosBase.forEach(h => {
+        const ocupado = db_citas.find(c => c.fecha === fecha && c.hrs === h && c.bar === barbero);
+        const slot = document.createElement('div');
+        slot.innerText = h;
+        slot.style = ocupado ? "padding:8px; background:#222; color:#444; border-radius:5px; text-align:center; text-decoration:line-through;" : "padding:8px; background:#1a1a1a; color:var(--accent); border-radius:5px; text-align:center; cursor:pointer; border:1px solid #333;";
+        
+        if(!ocupado) {
+            slot.onclick = function() {
+                Array.from(grid.children).forEach(c => { c.style.background = "#1a1a1a"; c.style.color = "var(--accent)"; });
+                this.style.background = "var(--accent)"; this.style.color = "black";
+                document.getElementById('s-time-selected').value = h;
+                btn.disabled = false; btn.style.opacity = "1";
+            };
+        }
+        grid.appendChild(slot);
+    });
+}
+
+// 7. ACTUALIZAR LISTAS Y AGENDAR
+function refreshData() {
+    const sqlBody = document.querySelector('#sql-table tbody');
+    const adminList = document.getElementById('admin-list');
+    const clientList = document.getElementById('client-list');
+    const barberHistory = document.getElementById('barber-history');
+
+    if(sqlBody) sqlBody.innerHTML = "";
+    if(adminList) adminList.innerHTML = "";
+    if(clientList) clientList.innerHTML = "";
+    if(barberHistory) barberHistory.innerHTML = "";
+
+    db_citas.forEach(c => {
+        // VISTA PARA DUEÑO O ADMIN (Ambos ven la agenda)
+        if(session.r === 'admin' || session.r === 'dueno') {
+            if(sqlBody) sqlBody.innerHTML += `<tr><td>${c.id}</td><td>${c.cli}</td><td>${c.bar}</td><td>${c.srv}</td><td>${c.hrs}</td></tr>`;
+            if(adminList) adminList.innerHTML += `<div class="item-row"><span>${c.hrs} - ${c.cli} <small>(${c.bar})</small></span></div>`;
+        }
+        
+        // VISTA DE HISTORIAL PERSONAL (Solo para el Barbero logueado)
+        if(session.r === 'admin' && barberHistory && c.bar === session.n) {
+            barberHistory.innerHTML += `
+                <div class="item-row" style="background: #111; border-left: 4px solid #444;">
+                    <span style="font-size:0.8rem;">${c.fecha} - ${c.srv}</span>
+                    <small style="color:var(--accent)">$${c.prc}</small>
+                </div>`;
+        }
+
+        // VISTA PARA CLIENTE
+        if(session.r === 'cliente' && c.cli === session.n && clientList) {
+            clientList.innerHTML += `<div class="item-row"><span>${c.fecha} | ${c.hrs}</span><b>$${c.prc}</b></div>`;
+        }
+    });
+
+    // Mensaje de seguridad si el historial está vacío
+    if(barberHistory && barberHistory.innerHTML === "" && session.r === 'admin') {
+        barberHistory.innerHTML = "<p style='color:#444; font-size:0.75rem;'>Aún no has realizado servicios.</p>";
+    }
+}
+
+function agendar() {
+    const fecha = document.getElementById('s-date').value;
+    const hora = document.getElementById('s-time-selected').value;
+    const barbero = document.getElementById('s-bar').value;
+    const srvEl = document.getElementById('s-srv');
+    
+    db_citas.push({
+        id: "T-" + Math.floor(Math.random()*900),
+        cli: session.n, bar: barbero, srv: srvEl.value,
+        fecha: fecha, hrs: hora, prc: parseInt(srvEl.options[srvEl.selectedIndex].getAttribute('data-p'))
+    });
+    
+    alert("¡Cita reservada!");
+    renderDashboard();
+}
+
+function scrollCentrado(id) {
+    const elemento = document.getElementById(id);
+    if (elemento) {
+        elemento.scrollIntoView({
+            behavior: 'smooth', // Desplazamiento suave
+            block: 'center'     // <--- Aquí ocurre el centrado vertical
+        });
+    }
+}
+    </script>
+    <section id="contacto-seccion" class="contact-reservation reveal">
+    <div class="contact-container">
+        <!-- Información de la Barbería -->
+        <div class="contact-info">
+            <h3>Ponte en Contacto</h3>
+            <p>¿Tienes alguna duda o quieres un servicio especial? Escríbenos y te responderemos al instante.</p>
+            <div class="info-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Av. Principal, Edificio Élite, Local 5</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-phone"></i>
+                <span>+58 412 123 4567</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-clock"></i>
+                <span>Lun - Sáb: 9:00 AM - 8:00 PM</span>
+            </div>
+        </div>
+
+        <!-- Formulario Directo -->
+        <div class="contact-form">
+            <form id="quick-contact">
+                <div class="input-group">
+                    <input type="text" id="msg-name" placeholder="Tu Nombre" required>
+                </div>
+                <div class="input-group">
+                    <input type="tel" id="msg-phone" placeholder="Tu WhatsApp" required>
+                </div>
+                <div class="input-group">
+                    <select id="msg-service">
+                        <option value="consulta">Solo una duda</option>
+                        <option value="corte">Corte Premium</option>
+                        <option value="barba">Barba Ritual</option>
+                        <option value="completo">Servicio Completo</option>
+                    </select>
+                </div>
+                <textarea id="msg-text" placeholder="¿En qué podemos ayudarte?" rows="4"></textarea>
+                <button type="button" class="btn" onclick="sendWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> Enviar Mensaje
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+    <!-- FOOTER FINAL -->
+    <footer style="background: #000; padding: 60px 10% 20px; border-top: 1px solid #222;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px;">
+            <div>
+                <div style="color: var(--accent); font-weight: 900; font-size: 1.5rem; margin-bottom: 15px;">BARBEROS</div>
+                <p style="color: #666; font-size: 0.85rem;">Transformando el estilo masculino desde el corazón de la ciudad.</p>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 15px;">Enlaces</h4>
+                <ul style="list-style: none; color: #888; font-size: 0.85rem;">
+                    <li style="margin-bottom: 8px;">Privacidad</li>
+                    <li style="margin-bottom: 8px;">Términos</li>
+                    <li style="margin-bottom: 8px;">Barberos</li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="margin-bottom: 15px;">Síguenos</h4>
+                <div style="font-size: 1.5rem;">
+                    <i class="fab fa-instagram" style="margin-right: 15px; cursor: pointer;"></i>
+                    <i class="fab fa-facebook" style="cursor: pointer;"></i>
+                </div>
+            </div>
+        </div>
+        <p style="text-align: center; color: #333; margin-top: 40px; font-size: 0.7rem;">© 2026 BarberOS System. Powered by Elite Devs.</p>
+    </footer>
+</body>
+</html>
